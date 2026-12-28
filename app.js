@@ -811,7 +811,12 @@ function saveShareHash() {
   }
   const url = `${location.origin}${location.pathname}#${params.toString()}`;
   location.hash = params.toString();
-  copyText(url, "Share link copied");
+  copyText(
+    url,
+    activePreset
+      ? "Share link copied"
+      : "Share link copied (settings only — pasted text stays local)"
+  );
 }
 
 function restoreFromHash() {

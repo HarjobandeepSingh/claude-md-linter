@@ -919,6 +919,17 @@ input[type="number"] {
   border-radius: 3px;
 }
 
+.footer-link {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.footer-link:hover {
+  text-decoration: underline;
+}
+
 /* Toast */
 .toast {
   position: fixed;

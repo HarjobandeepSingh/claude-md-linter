@@ -1,5 +1,7 @@
 # Instruction File Linter & Token-Tax Audit (`ctaio.dev` field tool)
 
+**Live tool:** https://harjobandeepsingh.github.io/claude-md-linter/
+
 A tiny, zero-dependency static utility for practitioners using **Claude Code** (`CLAUDE.md`), **Codex / shared agents** (`AGENTS.md`), **Cursor** (`.cursorrules`), and **Aider** (`CONVENTIONS.md`).
 
 Paste your instruction file to run 9 deterministic checks — no LLM judge, no API keys, nothing leaves the browser:
