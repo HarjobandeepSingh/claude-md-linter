@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Instruction File Linter &amp; Token-Tax Audit — ctaio.dev field tool</title>
+  <meta name="description" content="Audit CLAUDE.md, AGENTS.md, .cursorrules, and CONVENTIONS.md for vague filler, missing verification commands, and hidden per-turn token tax. Zero dependencies, runs locally in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <span class="brand-name">ctaio.dev</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-label">field tool &middot; v0.1</span>
+      </div>
+      <div class="masthead-actions">
+        <span class="privacy-badge" title="All linting happens client-side. Nothing leaves your browser.">
+          <span class="dot"></span> 100% client-side
+        </span>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <span id="themeIcon">☾</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <div class="intro-copy">
+        <h1>Instruction File Linter &amp; Token-Tax Audit</h1>
+        <p class="subtitle">
+          Your <code>CLAUDE.md</code>, <code>AGENTS.md</code>, or <code>.cursorrules</code> is re-sent on every agent turn.
+          Paste yours below to catch vague filler, missing exit checks, secret leaks, and what the bloat actually costs per month.
+        </p>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <label class="field-label" for="fileType">Format</label>
+        <div class="segmented" role="group" aria-label="Instruction file format">
+          <button type="button" class="seg-btn active" data-format="CLAUDE.md">CLAUDE.md</button>
+          <button type="button" class="seg-btn" data-format="AGENTS.md">AGENTS.md</button>
+          <button type="button" class="seg-btn" data-format=".cursorrules">.cursorrules</button>
+          <button type="button" class="seg-btn" data-format="CONVENTIONS.md">CONVENTIONS.md</button>
+        </div>
+      </div>
+
+      <div class="toolbar-group">
+        <span class="field-label">Load example</span>
+        <div class="preset-row">
+          <button type="button" class="pill-btn" data-preset="bloated">Bloated default</button>
+          <button type="button" class="pill-btn" data-preset="lean">Lean craft</button>
+          <button type="button" class="pill-btn" data-preset="monorepo">Monorepo + bug</button>
+          <button type="button" class="pill-btn ghost" id="clearBtn">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- LEFT: EDITOR -->
+      <section class="panel editor-panel" aria-label="Instruction file editor">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="file-chip" id="activeFileName">CLAUDE.md</span>
+            <span class="meta-text" id="editorStats">0 lines · 0 words · ~0 tok</span>
+          </div>
+          <div class="panel-tabs" role="tablist" aria-label="Editor view">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="edit">Edit</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="annotated">Flagged lines</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="trimmed">Trimmed draft</button>
+          </div>
+        </div>
+
+        <div class="editor-body" id="editView">
+          <textarea
+            id="fileInput"
+            spellcheck="false"
+            placeholder="Paste your CLAUDE.md, AGENTS.md, .cursorrules, or CONVENTIONS.md here..."
+            aria-label="Instruction file contents"
+          ></textarea>
+        </div>
+
+        <div class="editor-body code-preview hidden" id="annotatedView" aria-live="polite"></div>
+
+        <div class="editor-body code-preview hidden" id="trimmedView" aria-live="polite">
+          <div class="preview-banner">
+            <span>Auto-stripped flagged filler &amp; directory trees. Review commands before committing.</span>
+            <button type="button" class="mini-btn" id="copyTrimmedBtn">Copy trimmed</button>
+          </div>
+          <pre id="trimmedCode"></pre>
+        </div>
+
+        <div class="panel-footer">
+          <span class="hint-text" id="formatHint">Tip: Keep root CLAUDE.md under ~200 lines / 500 tokens. Move subsystem rules into nested folders.</span>
+          <span class="hint-text mono" id="tokenRatio">~4 chars/tok heuristic</span>
+        </div>
+      </section>
+
+      <!-- RIGHT: AUDIT & TOKEN TAX -->
+      <section class="panel audit-panel" aria-label="Audit findings and token tax">
+        <div class="score-band">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 80 80" width="76" height="76" aria-hidden="true">
+              <circle class="ring-track" cx="40" cy="40" r="33" />
+              <circle class="ring-fill" id="scoreRingFill" cx="40" cy="40" r="33" />
+            </svg>
+            <div class="score-center">
+              <span class="score-num" id="scoreValue">0</span>
+              <span class="score-max">/100</span>
+            </div>
+          </div>
+          <div class="score-summary">
+            <div class="grade-row">
+              <span class="grade-badge" id="gradeBadge">Empty</span>
+              <span class="counts-text" id="countsText">Paste a file or load an example</span>
+            </div>
+            <p class="score-verdict" id="scoreVerdict">Deterministic checks for signal density, verifiable commands, boundaries, exit criteria, and secret patterns.</p>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" class="primary-btn" id="copyReportBtn">Copy Markdown report</button>
+          <button type="button" class="secondary-btn" id="downloadBtn">Download trimmed</button>
+          <button type="button" class="secondary-btn" id="shareBtn">Copy share link</button>
+        </div>
+
+        <div class="section-block">
+          <div class="section-head">
+            <h2>Checks <span class="badge-count" id="checksCount">9</span></h2>
+            <div class="filter-pills" role="group" aria-label="Filter findings">
+              <button type="button" class="filter-btn active" data-filter="all">All</button>
+              <button type="button" class="filter-btn" data-filter="fail">Issues</button>
+              <button type="button" class="filter-btn" data-filter="pass">Passing</button>
+            </div>
+          </div>
+          <ul class="findings-list" id="findingsList"></ul>
+        </div>
+
+        <div class="section-block token-tax-block">
+          <div class="section-head">
+            <h2>Monthly Token Tax</h2>
+            <span class="meta-text">Prompt-cache aware</span>
+          </div>
+
+          <div class="tax-grid">
+            <div class="tax-stat">
+              <span class="stat-label">Per-turn cost</span>
+              <span class="stat-value mono" id="perTurnCost">$0.0000</span>
+              <span class="stat-sub" id="perTurnSub">~0 tok &times; $3.00/M</span>
+            </div>
+            <div class="tax-stat">
+              <span class="stat-label">Monthly carry cost</span>
+              <span class="stat-value mono" id="monthlyCost">$0.00</span>
+              <span class="stat-sub" id="monthlyTokens">0M raw tokens</span>
+            </div>
+            <div class="tax-stat highlight">
+              <span class="stat-label">Save vs 200-tok lean</span>
+              <span class="stat-value mono" id="savingsCost">$0.00</span>
+              <span class="stat-sub" id="savingsPct">Already lean</span>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <label class="slider-item">
+              <span class="slider-head">
+                <span>Turns / session</span>
+                <strong class="mono" id="turnsVal">25</strong>
+              </span>
+              <input type="range" id="turnsInput" min="5" max="100" step="1" value="25" />
+            </label>
+
+            <label class="slider-item">
+              <span class="slider-head">
+                <span>Sessions / eng / day</span>
+                <strong class="mono" id="sessionsVal">8</strong>
+              </span>
+              <input type="range" id="sessionsInput" min="1" max="30" step="1" value="8" />
+            </label>
+
+            <label class="slider-item">
+              <span class="slider-head">
+                <span>Engineers</span>
+                <strong class="mono" id="seatsVal">5</strong>
+              </span>
+              <input type="range" id="seatsInput" min="1" max="50" step="1" value="5" />
+            </label>
+
+            <label class="slider-item">
+              <span class="slider-head">
+                <span>Prompt cache hit</span>
+                <strong class="mono" id="cacheVal">70%</strong>
+              </span>
+              <input type="range" id="cacheInput" min="0" max="95" step="5" value="70" />
+            </label>
+
+            <label class="number-item">
+              <span class="slider-head"><span>Input price ($ / 1M tok)</span></span>
+              <input type="number" id="rateInput" min="0.1" max="100" step="0.25" value="3.00" />
+            </label>
+
+            <label class="number-item">
+              <span class="slider-head"><span>Cache read multiplier</span></span>
+              <input type="number" id="cacheMultInput" min="0.05" max="1" step="0.05" value="0.10" />
+            </label>
+          </div>
+          <p class="tax-footnote">
+            Assumes 22 working days/month. Uses <code>effective_rate = rate × (cacheHit × cacheMult + (1 - cacheHit))</code>.
+            This only counts the static instruction file tax — not repo reads, diffs, or retries.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="methodology">
+      <div class="meth-grid">
+        <div>
+          <h3>Why deterministic rules instead of an LLM judge?</h3>
+          <p>
+            Fast, reproducible, and zero API cost. If your team checks <code>CLAUDE.md</code> in CI, you want the same
+            score on every commit — not a model fluctuating between runs.
+          </p>
+        </div>
+        <div>
+          <h3>Known limits (honest disclosure)</h3>
+          <p>
+            Token count uses a <code>chars / 4</code> heuristic rather than a model-specific BPE tokenizer (~10–15% drift on dense code).
+            Filler and contradiction checks use curated regex patterns, so they catch common anti-patterns — not subtle domain ambiguity.
+          </p>
+        </div>
+        <div>
+          <h3>Built for ctaio.dev</h3>
+          <p>
+            Static HTML/CSS/JS with zero build step and zero trackers. Keyboard tip: click any finding with a line number to jump to it in <em>Flagged lines</em>.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
